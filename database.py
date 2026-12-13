@@ -195,12 +195,17 @@ def register_user(full_name, email, password):
 # USER LOGIN
 # ==========================================
 
+
 def login_user(email, password):
 
     conn = get_connection()
-    cursor = conn.cursor()
 
     try:
+
+        if is_postgres(conn):
+            cursor = conn.cursor(cursor_factory=RealDictCursor)
+        else:
+            cursor = conn.cursor()
 
         execute_query(
             cursor,
@@ -215,33 +220,30 @@ def login_user(email, password):
 
         user = cursor.fetchone()
 
-        if user:
+        if not user:
+            return None
 
-            stored_password = (
-                user["password"]
-                if is_postgres(conn)
-                else user[3]
-            )
+        if is_postgres(conn):
+            user_id = user["id"]
+            full_name = user["full_name"]
+            user_email = user["email"]
+            stored_password = user["password"]
 
-            if bcrypt.checkpw(
-                password.encode("utf-8"),
-                stored_password.encode("utf-8")
-            ):
+        else:
+            user_id, full_name, user_email, stored_password = user
 
-                if is_postgres(conn):
-                    return (
-                        user["id"],
-                        user["full_name"],
-                        user["email"]
-                    )
+        if bcrypt.checkpw(
+            password.encode("utf-8"),
+            stored_password.encode("utf-8")
+        ):
 
-                return user[:3]
+            return user_id, full_name, user_email
 
         return None
 
     finally:
-
         conn.close()
+
 
 
 # ==========================================
