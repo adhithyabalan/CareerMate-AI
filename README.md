@@ -105,7 +105,7 @@ GitHub: [https://github.com/adhithyabalan](https://github.com/adhithyabalan)
 
 CareerMate AI is an AI-powered career development platform with resume analysis, career exploration, skill gap analysis, application assistance and AI-powered career guidance.
 
-## 🔮 Future Enhancements
+## Future Enhancements
 
 - Semantic resume matching using AI embeddings.
 - OCR support for scanned resumes.
@@ -113,7 +113,7 @@ CareerMate AI is an AI-powered career development platform with resume analysis,
 - Cloud-based deployment.
 - Advanced personalized career recommendations.
 - Improved interview preparation.
-## 📸 Application Screenshots
+## Application Screenshots
 
 ### 1. Login and Registration
 ![Login Page](screenshots/login.png)
@@ -136,7 +136,7 @@ CareerMate AI is an AI-powered career development platform with resume analysis,
 ### 7. Career Coach
 ![Career Coach](screenshots/career-coach.png)
 
-## 👨‍💻 Developer
+## Developer
 
 **Adhithya Balan**
 
