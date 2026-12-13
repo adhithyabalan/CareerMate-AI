@@ -12,15 +12,24 @@ from database import (
 # OLLAMA CONFIGURATION
 # ==========================================
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL = "llama3.2:3b"
+OLLAMA_URL = "https://ollama.com/api/chat"
+MODEL = "gemma4:31b"
 
 
 # ==========================================
 # AI RESPONSE GENERATOR
 # ==========================================
 
+
 def get_ai_response(messages, resume_context=""):
+
+    import streamlit as st
+    import requests
+
+    api_key = st.secrets.get("OLLAMA_API_KEY")
+
+    if not api_key:
+        return "Ollama API key is missing. Check Streamlit Cloud Secrets."
 
     system_prompt = f"""
     You are CareerMate AI, a professional career guidance
@@ -52,15 +61,22 @@ def get_ai_response(messages, resume_context=""):
     """
 
     conversation = [
-        {"role": "system", "content": system_prompt}
+        {
+            "role": "system",
+            "content": system_prompt
+        }
     ] + messages
 
     try:
 
         response = requests.post(
-            OLLAMA_URL,
+            "https://ollama.com/api/chat",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json"
+            },
             json={
-                "model": MODEL,
+                "model": "gemma4:31b",
                 "messages": conversation,
                 "stream": False
             },
@@ -71,16 +87,13 @@ def get_ai_response(messages, resume_context=""):
 
         return response.json()["message"]["content"]
 
-    except requests.exceptions.ConnectionError:
-
-        return "Cannot connect to Ollama. Please make sure Ollama is running."
-
     except requests.exceptions.Timeout:
+        return "Career Coach timed out. Please try again."
 
-        return "The AI response took too long. Please try again."
+    except requests.exceptions.RequestException as error:
+        return f"Career Coach connection error: {error}"
 
     except Exception as error:
-
         return f"An error occurred: {error}"
 
 
