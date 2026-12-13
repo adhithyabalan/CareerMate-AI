@@ -113,6 +113,28 @@ CareerMate AI is an AI-powered career development platform with resume analysis,
 - Cloud-based deployment.
 - Advanced personalized career recommendations.
 - Improved interview preparation.
+## 📸 Application Screenshots
+
+### 1. Login and Registration
+![Login Page](screenshots/login.png)
+
+### 2. Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### 3. Resume Intelligence
+![Resume Analysis](screenshots/resume.png)
+
+### 4. Career Path Explorer
+![Career Explorer](screenshots/career-explorer.png)
+
+### 5. Skills & Development
+![Skills Development](screenshots/skills.png)
+
+### 6. Application Studio
+![Application Studio](screenshots/application-studio.png)
+
+### 7. Career Coach
+![Career Coach](screenshots/career-coach.png)
 
 ## 👨‍💻 Developer
 
