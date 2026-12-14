@@ -126,7 +126,7 @@ Resume information:
             GEMINI_URL,
             headers=headers,
             json=payload,
-            timeout=120
+            timeout=240
         )
 
         response.raise_for_status()
