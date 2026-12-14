@@ -1,6 +1,7 @@
 
 import streamlit as st
 import requests
+import os
 
 from database import (
     save_chat_message,
@@ -8,87 +9,172 @@ from database import (
     clear_chat_history
 )
 
+
 # ==========================================
-# OLLAMA CONFIGURATION
+# GEMINI API CONFIGURATION
 # ==========================================
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL = "llama3.2:3b"
+MODEL = "gemini-3.8-flash"
+
+GEMINI_URL = (
+    f"https://generativelanguage.googleapis.com/v1beta/"
+    f"models/{MODEL}:generateContent"
+)
+
+
+# ==========================================
+# GET GEMINI API KEY
+# ==========================================
+
+def get_gemini_api_key():
+
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        try:
+            api_key = st.secrets.get("GEMINI_API_KEY")
+        except Exception:
+            api_key = None
+
+    return api_key
 
 
 # ==========================================
 # AI RESPONSE GENERATOR
 # ==========================================
 
-
 def get_ai_response(messages, resume_context=""):
 
-    import streamlit as st
-    import requests
+    api_key = get_gemini_api_key()
 
-    
+    if not api_key:
+        return (
+            "Gemini API key is missing. "
+            "Please configure GEMINI_API_KEY in your secrets."
+        )
+
     system_prompt = f"""
-    You are CareerMate AI, a professional career guidance
-    assistant for IT students and fresh graduates.
+You are CareerMate AI, a professional career guidance
+assistant for IT students and fresh graduates.
 
-    ONLY answer questions related to:
+ONLY answer questions related to:
 
-    1. IT career guidance and planning.
-    2. Job roles and opportunities.
-    3. Technical and soft skills.
-    4. Resume improvement.
-    5. Skill gap analysis.
-    6. Learning roadmaps and certifications.
-    7. Interview preparation.
-    8. Job applications and cover letters.
-    9. IT projects and professional development.
-    10. Career-related education and training.
+1. IT career guidance and planning.
+2. Job roles and opportunities.
+3. Technical and soft skills.
+4. Resume improvement.
+5. Skill gap analysis.
+6. Learning roadmaps and certifications.
+7. Interview preparation.
+8. Job applications and cover letters.
+9. IT projects and professional development.
+10. Career-related education and training.
 
-    If a question is unrelated, reply exactly:
+If a question is unrelated, reply exactly:
 
-    "I'm CareerMate AI, your career guidance assistant.
-    I can only help with career-related questions such as
-    resumes, skills, job opportunities, and interview preparation."
+"I'm CareerMate AI, your career guidance assistant.
+I can only help with career-related questions such as
+resumes, skills, job opportunities, and interview preparation."
 
-    Keep answers professional, clear and beginner-friendly.
+Keep answers professional, clear and beginner-friendly.
 
-    Resume information:
-    {resume_context}
-    """
+Resume information:
+{resume_context}
+"""
 
-    conversation = [
-        {
-            "role": "system",
-            "content": system_prompt
+    # Convert existing chat history into Gemini format
+    contents = []
+
+    for message in messages:
+
+        role = message.get("role")
+        content = message.get("content", "")
+
+        if role not in ["user", "assistant"]:
+            continue
+
+        contents.append({
+            "role": "user" if role == "user" else "model",
+            "parts": [
+                {"text": content}
+            ]
+        })
+
+    if not contents:
+        return "Please enter a question."
+
+    payload = {
+        "systemInstruction": {
+            "parts": [
+                {"text": system_prompt}
+            ]
+        },
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.7,
+            "maxOutputTokens": 2048
         }
-    ] + messages
+    }
+
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": api_key
+    }
 
     try:
 
         response = requests.post(
-            "http://localhost:11434/api/chat",
-            
-            
-            json={
-                "model": "llama3.2:3b",
-                "messages": conversation,
-                "stream": False
-            },
-            timeout=180
+            GEMINI_URL,
+            headers=headers,
+            json=payload,
+            timeout=120
         )
 
         response.raise_for_status()
 
-        return response.json()["message"]["content"]
+        data = response.json()
+
+        candidates = data.get("candidates", [])
+
+        if not candidates:
+            return "Gemini could not generate a response. Please try again."
+
+        parts = candidates[0].get("content", {}).get("parts", [])
+
+        answer = "\n".join(
+            part["text"]
+            for part in parts
+            if "text" in part
+        )
+
+        return answer or "No response was generated. Please try again."
 
     except requests.exceptions.Timeout:
+
         return "Career Coach timed out. Please try again."
 
-    except requests.exceptions.RequestException as error:
-        return f"Career Coach connection error: {error}"
+    except requests.exceptions.HTTPError:
 
-    except Exception as error:
-        return f"An error occurred: {error}"
+        try:
+            error_data = response.json()
+            error_message = error_data.get("error", {}).get(
+                "message", "Unknown API error"
+            )
+        except Exception:
+            error_message = "Unable to connect to Gemini API."
+
+        return f"Gemini API error: {error_message}"
+
+    except requests.exceptions.RequestException:
+
+        return (
+            "Unable to connect to Gemini. "
+            "Please check your internet connection."
+        )
+
+    except Exception:
+
+        return "An unexpected error occurred. Please try again."
 
 
 # ==========================================
@@ -96,8 +182,6 @@ def get_ai_response(messages, resume_context=""):
 # ==========================================
 
 def render_ai_career_assistant():
-
-    # PAGE HEADER
 
     st.markdown(
         """
@@ -115,27 +199,19 @@ def render_ai_career_assistant():
 
     st.divider()
 
-    # ======================================
     # USER IDENTIFICATION
-    # ======================================
 
     user_id = st.session_state.get("user_id")
 
     if user_id is None:
-
         st.error("Please log in to use Career Coach.")
         return
 
-    # ======================================
     # RESUME STATUS
-    # ======================================
 
     if st.session_state.get("resume_analyzed", False):
-
         st.success("Your analyzed resume is connected.")
-
     else:
-
         st.info(
             "Upload and analyze your resume to receive "
             "personalized career recommendations."
@@ -143,9 +219,7 @@ def render_ai_career_assistant():
 
     st.divider()
 
-    # ======================================
     # LOAD CHAT HISTORY
-    # ======================================
 
     if st.session_state.get("career_chat_user_id") != user_id:
 
@@ -161,19 +235,13 @@ def render_ai_career_assistant():
 
         st.session_state.career_chat_user_id = user_id
 
-    # ======================================
     # CHAT HEADER
-    # ======================================
 
     col1, col2 = st.columns([4, 1])
 
     with col1:
-
         st.subheader("Chat with Career Coach")
-
-        st.caption(
-            "Your conversations are saved automatically."
-        )
+        st.caption("Your conversations are saved automatically.")
 
     with col2:
 
@@ -187,9 +255,7 @@ def render_ai_career_assistant():
 
             st.rerun()
 
-    # ======================================
     # SUGGESTED QUESTIONS
-    # ======================================
 
     if not st.session_state.career_chat:
 
@@ -217,50 +283,34 @@ def render_ai_career_assistant():
                 ):
 
                     st.session_state.pending_question = question
-
                     st.rerun()
 
-    # ======================================
     # DISPLAY CHAT HISTORY
-    # ======================================
 
     for message in st.session_state.career_chat:
 
         with st.chat_message(message["role"]):
-
             st.markdown(message["content"])
 
-    # ======================================
     # USER INPUT
-    # ======================================
 
     prompt = st.chat_input("Ask your career question...")
 
     if "pending_question" in st.session_state:
-
         prompt = st.session_state.pop("pending_question")
 
-    # ======================================
-    # GENERATE AI RESPONSE
-    # ======================================
+    # GENERATE RESPONSE
 
     if prompt:
-
-        # Save user message
-
-        save_chat_message(
-            user_id,
-            "user",
-            prompt
-        )
 
         st.session_state.career_chat.append({
             "role": "user",
             "content": prompt
         })
 
-        with st.chat_message("user"):
+        save_chat_message(user_id, "user", prompt)
 
+        with st.chat_message("user"):
             st.markdown(prompt)
 
         # RESUME CONTEXT
@@ -274,7 +324,7 @@ def render_ai_career_assistant():
                 ""
             )[:10000]
 
-        # GENERATE RESPONSE
+        # GEMINI RESPONSE
 
         with st.chat_message("assistant"):
 
@@ -291,13 +341,10 @@ def render_ai_career_assistant():
 
         # SAVE ASSISTANT RESPONSE
 
-        save_chat_message(
-            user_id,
-            "assistant",
-            answer
-        )
+        save_chat_message(user_id, "assistant", answer)
 
         st.session_state.career_chat.append({
             "role": "assistant",
             "content": answer
         })
+
