@@ -12,8 +12,8 @@ from database import (
 # OLLAMA CONFIGURATION
 # ==========================================
 
-OLLAMA_URL = "https://ollama.com/api/chat"
-MODEL = "gemma4:31b"
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL = "llama3.2:3b"
 
 
 # ==========================================
@@ -26,11 +26,7 @@ def get_ai_response(messages, resume_context=""):
     import streamlit as st
     import requests
 
-    api_key = st.secrets.get("OLLAMA_API_KEY")
-
-    if not api_key:
-        return "Ollama API key is missing. Check Streamlit Cloud Secrets."
-
+    
     system_prompt = f"""
     You are CareerMate AI, a professional career guidance
     assistant for IT students and fresh graduates.
@@ -70,13 +66,11 @@ def get_ai_response(messages, resume_context=""):
     try:
 
         response = requests.post(
-            "https://ollama.com/api/chat",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json"
-            },
+            "http://localhost:11434/api/chat",
+            
+            
             json={
-                "model": "gemma4:31b",
+                "model": "llama3.2:3b",
                 "messages": conversation,
                 "stream": False
             },

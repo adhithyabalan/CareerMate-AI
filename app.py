@@ -1812,9 +1812,7 @@ elif selected_page == "About":
         "CareerMate AI | AI-Powered Career Development Platform"
     )
 
-    st.info(
-        "Developed as a final-year academic project."
-    )
+    
 
 
 
