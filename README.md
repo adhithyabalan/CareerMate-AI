@@ -1,37 +1,38 @@
-# CareerMate AI&#x20;
-
+# CareerMate AI
 ### AI-Powered Career Development Platform for IT Students and Fresh Graduates
 
-CareerMate AI is an AI-powered career development platform designed to help IT students and fresh graduates analyse their resumes, explore career opportunities, identify skill gaps and prepare for job applications.
+CareerMate AI is a career development platform designed to help IT students and fresh graduates analyse their resumes, explore career opportunities, identify skill gaps and prepare for job applications using intelligent career assistance.
 
-##  Features
+## Features
 
 - **Dashboard:** Centralized career development dashboard.
 - **Resume Intelligence:** Upload and analyse PDF and DOCX resumes.
 - **Career Path Explorer:** Explore nine IT career roles and their required skills.
-- **Skills & Development:** Identify skills found and skills to improve.
-- **Application Studio:** Generate cover letters, application emails and interview questions.
-- **Career Coach:** AI-powered career guidance using Ollama and Llama 3.2 3B.
-- **User Authentication:** Registration and login using SQLite and bcrypt.
+- **Skills & Development:** Identify existing skills and areas for improvement.
+- **Application Studio:** Generate professional cover letters, application emails, resume customization reports and interview questions.
+- **AI Career Coach:** Personalized career guidance powered by Google Gemini API.
+- **User Authentication:** Secure registration and login with bcrypt password hashing.
 - **Resume History:** Track previous resume analyses.
+- **Chat History:** Save and revisit previous Career Coach conversations.
 
-##  Technology Stack
+## Technology Stack
 
-| Technology    | Purpose                  |
-| ------------- | ------------------------ |
-| Python        | Core application logic   |
-| Streamlit     | Web interface            |
-| SQLite        | Database                 |
-| bcrypt        | Password hashing         |
-| PyMuPDF       | PDF text extraction      |
-| python-docx   | DOCX text extraction     |
-| Ollama        | Local AI model execution |
-| Llama 3.2 3B  | Career Coach             |
-| Pandas, NumPy | Data processing          |
-| Plotly        | Visualizations           |
-| Pytest        | Testing                  |
+| Technology | Purpose |
+|---|---|
+| Python | Core application logic |
+| Streamlit | Web application interface |
+| Google Gemini API | AI-powered career guidance |
+| SQLite | Local database |
+| PostgreSQL | Cloud database |
+| bcrypt | Password hashing |
+| PyMuPDF | PDF text extraction |
+| python-docx | DOCX text extraction |
+| Requests | Gemini API integration |
+| Pandas, NumPy | Data processing |
+| Plotly | Data visualization |
+| Pytest | Testing |
 
-##  Project Structure
+## Project Structure
 
 ```text
 CareerMate_AI/
@@ -39,108 +40,110 @@ CareerMate_AI/
 ├── app.py
 ├── auth.py
 ├── database.py
+├── ai_career_assistant.py
+├── application_assistant.py
+├── resume_scorer.py
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
 │
-├── screenshots/
+├── .streamlit/
+│   └── secrets.toml
 │
-└── Other Python modules
+└── screenshots/
 ```
 
-##  Installation
+## Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/adhithyabalan/CareerMate-AI.git
 ```
 
-### 2. Enter the project folder
+### 2. Navigate to the Project Folder
 
 ```bash
 cd CareerMate-AI
 ```
 
-### 3. Install dependencies
+### 3. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\activate
+```
+
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Install Ollama
+### 5. Configure Gemini API
 
-Download Ollama from:
+Get your API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
-[https://ollama.com/](https://ollama.com/)
+Create a `.streamlit` folder in your project directory and create a `secrets.toml` file inside it.
 
-Pull the model:
+Add your API key:
 
-```bash
-ollama pull llama3.2:3b
+```toml
+GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
 ```
 
-### 5. Run the application
+Keep your API key private. Never upload `secrets.toml` to GitHub.
+
+### 6. Run the Application
 
 ```bash
 streamlit run app.py
 ```
 
-## Future Enhancements
+The application will open in your browser at:
 
-- Semantic resume matching using embeddings.
-- OCR support for scanned resumes.
-- Live job listing integration.
-- Improved AI-powered career recommendations.
-- Cloud deployment.
-- Advanced resume analysis.
+`http://localhost:8501`
 
-##  Developer
+## Database
 
-**Adhithya Balan**
+CareerMate AI supports:
 
-GitHub: [https://github.com/adhithyabalan](https://github.com/adhithyabalan)
+- **SQLite:** Used for local development.
+- **PostgreSQL:** Supported for cloud deployment through the `DATABASE_URL` environment variable or Streamlit Secrets.
 
-## Project Status
+## Deployment
 
-CareerMate AI is an AI-powered career development platform with resume analysis, career exploration, skill gap analysis, application assistance and AI-powered career guidance.
+The application is being prepared for deployment using **Streamlit Community Cloud**.
+
+The cloud version uses Google Gemini API for AI-powered career assistance and PostgreSQL for persistent cloud database storage.
 
 ## Future Enhancements
 
 - Semantic resume matching using AI embeddings.
 - OCR support for scanned resumes.
 - Live job listing integration.
-- Cloud-based deployment.
 - Advanced personalized career recommendations.
 - Improved interview preparation.
+- Additional resume analysis capabilities.
+
 ## Application Screenshots
 
-### 1. Login and Registration
-![Login Page](screenshots/login.png)
-
-### 2. Dashboard
-![Dashboard](screenshots/dashboard.png)
-
-### 3. Resume Intelligence
-![Resume Analysis](screenshots/resume.png)
-
-### 4. Career Path Explorer
-![Career Explorer](screenshots/career-explorer.png)
-
-### 5. Skills & Development
-![Skills Development](screenshots/skills.png)
-
-### 6. Application Studio
-![Application Studio](screenshots/application-studio.png)
-
-### 7. Career Coach
-![Career Coach](screenshots/career-coach.png)
+Screenshots of the CareerMate AI application will be added here.
 
 ## Developer
 
 **Adhithya Balan**
 
-GitHub: https://github.com/adhithyabalan
+GitHub: [adhithyabalan](https://github.com/adhithyabalan)
+
+## Project Status
+
+CareerMate AI is an actively developed career development platform featuring resume intelligence, career exploration, skills assessment, application assistance and Gemini-powered career guidance.
 
 ---
 
