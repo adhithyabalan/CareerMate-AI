@@ -133,6 +133,7 @@ The cloud version uses Google Gemini API for AI-powered career assistance and Po
 
 ## Application Screenshots
 
+<<<<<<< HEAD
 CareerMate AI provides an intuitive interface for career development, resume analysis and AI-powered career guidance.
 
 ### 1. Login & Registration
@@ -155,6 +156,9 @@ CareerMate AI provides an intuitive interface for career development, resume ana
 
 ### 7. AI Career Coach
 ![Career Coach](screenshots/career-coach.png)
+=======
+Screenshots of the CareerMate AI application will be added here.
+>>>>>>> 425c9ba (Update README and integrate Gemini Career Coach)
 
 
 ## Developer
@@ -162,11 +166,15 @@ CareerMate AI provides an intuitive interface for career development, resume ana
 **Adhithya Balan**
 
 GitHub: [adhithyabalan](https://github.com/adhithyabalan)
+<<<<<<< HEAD
+
+## Project Status
+
+CareerMate AI is an actively developed career development platform featuring resume intelligence, career exploration, skills assessment, application assistance and Gemini-powered career guidance.
+=======
+>>>>>>> 425c9ba (Update README and integrate Gemini Career Coach)
 
 ## Project Status
 
 CareerMate AI is an actively developed career development platform featuring resume intelligence, career exploration, skills assessment, application assistance and Gemini-powered career guidance.
 
----
-
-*CareerMate AI – Helping freshers build their careers with confidence.*
