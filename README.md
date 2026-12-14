@@ -133,7 +133,29 @@ The cloud version uses Google Gemini API for AI-powered career assistance and Po
 
 ## Application Screenshots
 
-Screenshots of the CareerMate AI application will be added here.
+CareerMate AI provides an intuitive interface for career development, resume analysis and AI-powered career guidance.
+
+### 1. Login & Registration
+![Login](screenshots/login.png)
+
+### 2. Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### 3. Resume Intelligence
+![Resume Analysis](screenshots/resume.png)
+
+### 4. Career Explorer
+![Career Explorer](screenshots/career-explorer.png)
+
+### 5. Skills & Development
+![Skills](screenshots/skills.png)
+
+### 6. Application Studio
+![Application Studio](screenshots/application-studio.png)
+
+### 7. AI Career Coach
+![Career Coach](screenshots/career-coach.png)
+
 
 ## Developer
 
