@@ -14,7 +14,7 @@ from database import (
 # GEMINI API CONFIGURATION
 # ==========================================
 
-MODEL = "gemini-3.8-flash"
+MODEL = "gemini-3.5-flash-lite"
 
 GEMINI_URL = (
     f"https://generativelanguage.googleapis.com/v1beta/"
@@ -42,6 +42,7 @@ def get_gemini_api_key():
 # ==========================================
 # AI RESPONSE GENERATOR
 # ==========================================
+
 
 def get_ai_response(messages, resume_context=""):
 
@@ -82,11 +83,9 @@ Resume information:
 {resume_context}
 """
 
-    # Convert existing chat history into Gemini format
     contents = []
 
     for message in messages:
-
         role = message.get("role")
         content = message.get("content", "")
 
@@ -95,9 +94,7 @@ Resume information:
 
         contents.append({
             "role": "user" if role == "user" else "model",
-            "parts": [
-                {"text": content}
-            ]
+            "parts": [{"text": content}]
         })
 
     if not contents:
@@ -105,14 +102,12 @@ Resume information:
 
     payload = {
         "systemInstruction": {
-            "parts": [
-                {"text": system_prompt}
-            ]
+            "parts": [{"text": system_prompt}]
         },
         "contents": contents,
-        "generationConfig": {
-            "maxOutputTokens": 2048
-        }
+       "generationConfig": {
+    "maxOutputTokens": 2048
+} 
     }
 
     headers = {
@@ -121,18 +116,19 @@ Resume information:
     }
 
     try:
-
         response = requests.post(
             GEMINI_URL,
             headers=headers,
             json=payload,
-            timeout=240
+            timeout=(15, 240)
         )
+
+        print("Gemini HTTP Status:", response.status_code)
+        print("Gemini Response:", response.text[:1500])
 
         response.raise_for_status()
 
         data = response.json()
-
         candidates = data.get("candidates", [])
 
         if not candidates:
@@ -149,31 +145,48 @@ Resume information:
         return answer or "No response was generated. Please try again."
 
     except requests.exceptions.Timeout:
-
         return "Career Coach timed out. Please try again."
 
+   
     except requests.exceptions.HTTPError:
 
         try:
             error_data = response.json()
-            error_message = error_data.get("error", {}).get(
-                "message", "Unknown API error"
-            )
+            error_message = error_data.get(
+                "error", {}
+            ).get("message", "Unknown API error")
+
+            status_code = response.status_code
+
         except Exception:
-            error_message = "Unable to connect to Gemini API."
+            error_message = "Unknown API error"
+            status_code = response.status_code
+
+        if status_code == 503:
+            return (
+                "Career Coach is temporarily experiencing "
+                "high demand. Please try again shortly."
+            )
+
+        if status_code == 429:
+            return (
+                "Gemini API usage limit reached. "
+                "Please check your API quota."
+            )
 
         return f"Gemini API error: {error_message}"
 
-    except requests.exceptions.RequestException:
 
+    except requests.exceptions.RequestException:
         return (
             "Unable to connect to Gemini. "
             "Please check your internet connection."
         )
 
-    except Exception:
-
+    except Exception as e:
+        print("Career Coach unexpected error:", str(e))
         return "An unexpected error occurred. Please try again."
+
 
 
 # ==========================================
