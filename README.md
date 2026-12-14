@@ -4,7 +4,6 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20CareerMate%20AI-blue?style=for-the-badge)](https://careermate-ai-sh5gsjfrwekaf52hdf6kmh.streamlit.app/)
 
-**Try the application:** https://careermate-ai-sh5gsjfrwekaf52hdf6kmh.streamlit.app/
 
 CareerMate AI is an AI-powered career development platform designed to help IT students and fresh graduates analyse their resumes, explore career opportunities, identify skill gaps and prepare for job applications.
 
@@ -139,5 +138,3 @@ GitHub: [adhithyabalan](https://github.com/adhithyabalan)
 CareerMate AI is an actively developed career development platform featuring resume intelligence, career exploration, skills assessment, application assistance and Gemini-powered career guidance.
 
 ---
-
-**Explore CareerMate AI:** [Launch Live Application](https://careermate-ai-sh5gsjfrwekaf52hdf6kmh.streamlit.app/)
